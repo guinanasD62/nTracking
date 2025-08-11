@@ -1,0 +1,21 @@
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  script:
+    - echo "Building the application..."
+    # Add build steps specific to your project
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploying to the server..."
+    - mkdir -p ~/.ssh
+    - echo "$DEPLOY_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $DEPLOY_SERVER >> ~/.ssh/known_hosts
+    - rsync -avz --delete ./ $DEPLOY_USER@$DEPLOY_SERVER:$DEPLOY_PATH
+  only:
+    - main  # Adjust to the branch you want to deploy
